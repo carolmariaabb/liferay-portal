@@ -10,6 +10,7 @@ import {ObjectField} from '../services/getObjectFields';
 import {Message} from '../types';
 import {AIChat} from '../useAIChat';
 import buildContentTypeMessage from '../utils/buildContentTypeMessage';
+import {getPageContext} from '../utils/getPageContext';
 import {ResolvedMessage} from '../utils/resolveMessage';
 import AIAssistantMessageBalloon from './AIAssistantMessageBalloon';
 import CategorizationMessageBalloon from './CategorizationMessageBalloon';
@@ -17,10 +18,10 @@ import ContentTypeSelectorMessageBalloon from './ContentTypeSelectorMessageBallo
 import ContentsMessageBalloon from './ContentsMessageBalloon';
 import FieldValueMessageBalloon from './FieldValueMessageBalloon';
 import ImageMessageBalloon from './ImageMessageBalloon';
+import MultiSelectComponentMessageBalloon from './MultiSelectComponentMessageBalloon';
 import QuickRepliesMessageBalloon from './QuickRepliesMessageBalloon';
 import SelectComponentMessageBalloon from './SelectComponentMessageBalloon';
 import SpaceSelectorMessageBalloon from './SpaceSelectorMessageBalloon';
-import TranslateContentMessageBalloon from './TranslateContentMessageBalloon';
 import UserMessageBalloon from './UserMessageBalloon';
 
 export interface MessageBalloonRenderContext {
@@ -154,6 +155,15 @@ const MESSAGE_BALLOON_RENDERERS: MessageBalloonRenderers = {
 			/>
 		);
 	},
+	'multi-select-component': ({chat}, {component}) => (
+		<MultiSelectComponentMessageBalloon
+			component={component}
+			getContext={() =>
+				getPageContext(component, chat.sourceLanguageIdRef.current)
+			}
+			setIsGenerating={chat.setIsGenerating}
+		/>
+	),
 	'quick-replies': ({chat}, {component}) => (
 		<QuickRepliesMessageBalloon
 			component={component}
@@ -180,16 +190,6 @@ const MESSAGE_BALLOON_RENDERERS: MessageBalloonRenderers = {
 				])
 			}
 			spaces={spaces}
-		/>
-	),
-	'translate': ({chat}, {translate}) => (
-		<TranslateContentMessageBalloon
-			agentInstanceId={translate.agentInstanceId}
-			availableLanguageIds={translate.availableLanguageIds}
-			requestedLanguageIds={translate.targetLanguageIds}
-			results={translate.results}
-			setIsGenerating={chat.setIsGenerating}
-			sourceLanguageIdRef={chat.sourceLanguageIdRef}
 		/>
 	),
 	'user': ({item}) => <UserMessageBalloon message={item.text} />,
