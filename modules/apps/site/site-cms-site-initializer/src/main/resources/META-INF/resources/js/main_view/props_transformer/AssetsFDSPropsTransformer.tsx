@@ -48,6 +48,7 @@ import AssetTypeInfoPanel from '../info_panel/AssetTypeInfoPanelContent';
 import ExportTranslationModalContent from '../modal/ExportTranslationModalContent';
 import AssetNavigationModalContent from '../modal/asset_navigation_view/AssetNavigationModalContent';
 import AddAssetsToProjectModalContent from '../projects/modal/AddAssetsToProjectModalContent';
+import bulkAIAction from './actions/bulkAIAction';
 import copyOrMoveBulkAction from './actions/copyOrMoveBulkAction';
 import ACTIONS from './actions/creationMenuActions';
 import deleteAssetEntriesBulkAction, {
@@ -795,7 +796,10 @@ export default function AssetsFDSPropsTransformer({
 			action: any;
 			selectedData: any;
 		}) => {
-			if (isScheduleDateActionId(action?.data?.id)) {
+			if (action?.data?.aiMessage) {
+				bulkAIAction({aiMessage: action.data.aiMessage, selectedData});
+			}
+			else if (isScheduleDateActionId(action?.data?.id)) {
 				openScheduleDateModal({
 					actionId: action.data.id,
 					apiURL: bulkActionAPIURL,

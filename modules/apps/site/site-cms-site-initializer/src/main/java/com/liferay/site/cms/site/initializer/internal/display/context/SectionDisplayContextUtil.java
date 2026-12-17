@@ -443,6 +443,8 @@ public class SectionDisplayContextUtil {
 				"export-for-translation"
 			));
 
+		_addAIBulkActions(bulkActionDropdownItems, httpServletRequest);
+
 		_addEditCategoriesAndTagsBulkActions(
 			bulkActionDropdownItems, httpServletRequest);
 
@@ -1133,6 +1135,35 @@ public class SectionDisplayContextUtil {
 		).build(
 			actionId
 		);
+	}
+
+	private static void _addAIBulkActions(
+		List<DropdownItem> bulkActionDropdownItems,
+		HttpServletRequest httpServletRequest) {
+
+		if (!FeatureFlagManagerUtil.isEnabled(
+				PortalUtil.getCompanyId(httpServletRequest), "LPD-62272")) {
+
+			return;
+		}
+
+		bulkActionDropdownItems.add(
+			FDSActionDropdownItemBuilder.putData(
+				"aiMessage",
+				LanguageUtil.get(httpServletRequest, "translate-content")
+			).setHighlighted(
+				true
+			).setHref(
+				"#"
+			).setIcon(
+				"stars"
+			).setLabel(
+				LanguageUtil.get(httpServletRequest, "translate")
+			).setPermissionKey(
+				"update"
+			).build(
+				"translate-with-ai"
+			));
 	}
 
 	private static void _addAddAssetsToProjectBulkAction(

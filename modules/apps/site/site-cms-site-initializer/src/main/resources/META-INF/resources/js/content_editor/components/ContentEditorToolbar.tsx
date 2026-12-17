@@ -118,15 +118,28 @@ export default function ContentEditorToolbar({
 		const form = getForm();
 
 		return {
-			localizedProperties: JSON.stringify(
-				form ? getLocalizedValues(form, objectFields ?? []) : {}
-			),
+			entries: JSON.stringify([
+				{
+					externalReferenceCode,
+					objectDefinitionName,
+					properties: form
+						? getLocalizedValues(form, objectFields ?? [])
+						: {},
+					scopeKey: String(groupId),
+				},
+			]),
 			objectFields: JSON.stringify(objectFields ?? []),
 			properties: JSON.stringify(
 				form ? getFieldValues(form, objectFields ?? []) : {}
 			),
 		};
-	}, [getForm, objectFields]);
+	}, [
+		externalReferenceCode,
+		getForm,
+		groupId,
+		objectDefinitionName,
+		objectFields,
+	]);
 
 	const setSuccessMessage = useCallback(
 		(message: string) => {
@@ -264,7 +277,15 @@ export default function ContentEditorToolbar({
 	useEffect(() => {
 		const handleContentChanged = ({data}: {data?: string}) => {
 			try {
-				if (JSON.parse(data as string).data === externalReferenceCode) {
+				const {data: externalReferenceCodes} = JSON.parse(
+					data as string
+				);
+
+				if (
+					[]
+						.concat(externalReferenceCodes)
+						.includes(externalReferenceCode as never)
+				) {
 					window.location.reload();
 				}
 			}
@@ -287,12 +308,7 @@ export default function ContentEditorToolbar({
 			{Liferay.FeatureFlags['LPD-62272'] && (
 				<Toolbar.Item className="nav-divider-end">
 					<AIAssistantTriggerButton
-						context={{
-							externalReferenceCode,
-							groupId,
-							objectDefinitionName,
-							scopeKey: groupId,
-						}}
+						context={{groupId}}
 						enableFreeFormCategorization
 						getContext={getContext}
 						hideLabel
